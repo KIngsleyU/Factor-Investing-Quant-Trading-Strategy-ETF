@@ -19,7 +19,18 @@ trader_all_factors_equal_weight <- function(this_date, data = stock, last_trade 
   # Output:
   #   - List with portfolio weights, return, and turnover
   
+  # Subset the full stock data to only today’s observations
   this_data <- data[date == this_date]
+  
+  # Step 1: compute individual factor ranks ("signals") per stock
+  #   - lag_be/lag_me: book‑to‑market (Value)
+  
+  this_w <- this_data[, .(
+    permno,
+    s_value = get_rank(lag_be / lag_me),   # Value: higher B/P → higher rank
+  )]
+    
+    
 
   
   if (sum(!is.na(this_w$w)) == 0) {
