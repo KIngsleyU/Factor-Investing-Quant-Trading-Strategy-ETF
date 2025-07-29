@@ -35,7 +35,7 @@ output_dir <- "output"                # Directory for output files
 # The data description is available in the README.md file
 # Stock data will be saved as `stock` variable
 # Fama-French factors data will be saved as `ff_factors` variable
-source("src/load_data.R")
+# source("src/load_data.R")
 
 # Load utility functions for portfolio construction and backtesting
 source("src/util_functions.R")
@@ -72,29 +72,30 @@ stock[, momentum := shift(cumulative_log_ret, momentum_start) -
 # Uncomment and run the sample strategies if needed
  
 # # Load sample strategies
-# for (sample_strategy in list.files(
-#   path = "src/traders/sample",
-#   pattern = "\\.R$",
-#   full.names = TRUE
-# )) {
-#   source(sample_strategy)
-# }
-# # Run Sample Strategies
-# sample_portfolio <- rbindlist(
-#   lapply_par_default(
-#     c('market', 'value', 'size', 'momentum', 'value_momentum'),
-#     get_portfolio
-#   )
-# )
-# # Calculate performance metrics for each strategy
-# sample_performance <- rbindlist(
-#   lapply_par_default(
-#     c('market', 'value', 'size', 'momentum', 'value_momentum'),
-#     function(strategy) get_performance(strategy, trading_cost = 0, data = sample_portfolio)
-#   )
-# )
-# # Plot portfolio cumulative returns
-# plot_portfolio(sample_portfolio)
+for (sample_strategy in list.files(
+  path = "src/traders/sample",
+  pattern = "\\.R$",
+  full.names = TRUE
+)) {
+  source(sample_strategy)
+}
+# Run Sample Strategies
+sample_portfolio <- rbindlist(
+  lapply_par_default(
+    c('market', 'value', 'size', 'momentum', 'value_momentum'),
+   get_portfolio
+  )
+)
+
+# Calculate performance metrics for each strategy
+ sample_performance <- rbindlist(
+  lapply_par_default(
+    c('market', 'value', 'size', 'momentum', 'value_momentum'),
+    function(strategy) get_performance(strategy, trading_cost = 0, data = sample_portfolio)
+  )
+)
+# Plot portfolio cumulative returns
+plot_portfolio(sample_portfolio)
 
 # 4- Construct your own strategy --------------------------------------------
 
@@ -124,10 +125,11 @@ for (custom_strategy in list.files(
 
 portfolio <- rbindlist(
   # replace with lapply if parallel session fails
-  lapply_par_default( 
+  lapply_par_default(
+  # lapply(
     c(
       'market'     # Benchmark strategy
-      , 'main'     # Your main strategy 
+#      , 'main'     # Your main strategy 
 #      , 'custom_1'  # Additional strategy (replace with actual name)
 #      , 'custom_2'  # Additional strategy (replace with actual name)
 #      , 'custom_3'  # Additional strategy (replace with actual name)
@@ -144,7 +146,7 @@ performance <- rbindlist(
   lapply_par_default(
     c(
       'market'     # Benchmark strategy
-      , 'main'     # Your main strategy
+#      , 'main'     # Your main strategy
 #      , 'custom_1'  # Additional strategy (replace with actual name)
 #      , 'custom_2'  # Additional strategy (replace with actual name)
 #      , 'custom_3'  # Additional strategy (replace with actual name)
