@@ -1,7 +1,9 @@
-# File: trader_all_factors_equal_weight.R
+## File: trader_all_factors_equal_weight.R
 #
 # Description: 
-# This file contains a sample value strategy which invests in stocks with high book-to-market ratios
+#   Implements an equal‑weight long‑only multi‑factor screen.
+#   At each rebalance date, we compute six factor scores per stock,
+#   build a composite signal, then equally weight the top decile.
 #
 # Dependencies: data.table
 #
