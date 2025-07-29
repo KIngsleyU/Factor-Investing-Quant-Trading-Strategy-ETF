@@ -129,7 +129,7 @@ portfolio <- rbindlist(
   # lapply(
     c(
       'market',     # Benchmark strategy
-      'all_factors_equal_weight' # Additional strategy 
+      'all_factors_equal_weight', # Additional strategy 
       "all_factors_weighted" # Additional strategy 
 #      , 'main'     # Your main strategy 
 #      , 'custom_1'  # Additional strategy (replace with actual name)
