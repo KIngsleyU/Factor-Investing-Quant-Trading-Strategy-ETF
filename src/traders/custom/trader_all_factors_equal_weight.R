@@ -24,6 +24,7 @@ trader_all_factors_equal_weight <- function(this_date, data = stock, last_trade 
   
   # Step 1: compute individual factor ranks ("signals") per stock
   #   - lag_be/lag_me: book‑to‑market (Value)
+<<<<<<< HEAD
   #   - lag_me: market cap (Size)
   #   - momentum: past return (Momentum)
   #   - lag_roe: profitability (RMW)
@@ -55,6 +56,16 @@ trader_all_factors_equal_weight <- function(this_date, data = stock, last_trade 
   # Step 4: normalize to equal weights across the survivors
   #   E.g. if 50 stocks in top decile, each gets w = 1/50
   this_w[, w := w / sum(w, na.rm = TRUE)]
+=======
+  
+  this_w <- this_data[, .(
+    permno,
+    s_value = get_rank(lag_be / lag_me),   # Value: higher B/P → higher rank
+  )]
+    
+    
+
+>>>>>>> origin/trader_oge
   
   if (sum(!is.na(this_w$w)) == 0) {
     this_ret <- NaN
