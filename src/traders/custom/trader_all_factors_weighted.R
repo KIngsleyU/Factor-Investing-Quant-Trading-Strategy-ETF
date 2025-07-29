@@ -21,6 +21,7 @@ trader_all_factors_weighted <- function(this_date, data = stock, last_trade = NU
   #   - List with portfolio weights, return, and turnover
   
   # Subset the full stock data to only today’s observations
+  # this_date = "2012-05-15"
   this_data <- data[date == this_date]
   
   # Step 1: compute individual factor ranks ("signals") per stock
@@ -45,17 +46,22 @@ trader_all_factors_weighted <- function(this_date, data = stock, last_trade = NU
   #   Then re‑rank that combination into deciles 1…10.
   this_w <- this_w[, .(
     permno,
-    s = get_rank(s_value - s_size + s_mom + s_profitability - s_investment))]
+    s = s_value - s_size + s_mom + s_profitability - s_investment,
+    s_rank = get_rank(s_value - s_size + s_mom + s_profitability - s_investment))]
   
-  # Step 3: select the top‑decile stocks (s == 10) and assign them an indicator weight = 1
-  this_w <- this_w[, .(
-    permno,
-    w = as.integer(s == 10)   # 1 for top‑decile, 0 otherwise
-  )]
+  # Step 3: assign top-decile stocks (s == 10) an indicator weight = 1 and every 
+  # other thing to zero
+  this_w <- this_w[, 
+    s_rank := as.integer(s_rank == 10)   # 1 for top‑decile, 0 otherwise
+  ]
   
-  # Step 4: normalize to equal weights across the survivors
-  #   E.g. if 50 stocks in top decile, each gets w = 1/50
-  this_w[, w := w / sum(w, na.rm = TRUE)]
+  # Step 4: normalize weights across the survivors, based on signal, so top stocks
+  # get higher weights
+  #   E.g. if 50 stocks in top decile, each gets w = s_i/sum(s)
+  this_w[s_rank == 1, w := s / sum(s, na.rm = TRUE)]
+  
+  # get final weights results, with only columns (permno, w)
+  this_w <- this_w[, .(permno, w)]
   
   if (sum(!is.na(this_w$w)) == 0) {
     this_ret <- NaN
