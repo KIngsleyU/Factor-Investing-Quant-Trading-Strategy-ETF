@@ -68,34 +68,34 @@ stock[, cumulative_log_ret := cumsum(log(1 + ifelse(is.na(ret), 0, ret))), by = 
 stock[, momentum := shift(cumulative_log_ret, momentum_start) - 
              shift(cumulative_log_ret, momentum_end)]
 
-# 3- Sample Strategies ------------------------------------------------------
-# Uncomment and run the sample strategies if needed
- 
-# # Load sample strategies
-for (sample_strategy in list.files(
-  path = "src/traders/sample",
-  pattern = "\\.R$",
-  full.names = TRUE
-)) {
-  source(sample_strategy)
-}
-# Run Sample Strategies
-sample_portfolio <- rbindlist(
-  lapply_par_default(
-    c('market', 'value', 'size', 'momentum', 'value_momentum'),
-   get_portfolio
-  )
-)
-
-# Calculate performance metrics for each strategy
- sample_performance <- rbindlist(
-  lapply_par_default(
-    c('market', 'value', 'size', 'momentum', 'value_momentum'),
-    function(strategy) get_performance(strategy, trading_cost = 0, data = sample_portfolio)
-  )
-)
-# Plot portfolio cumulative returns
-plot_portfolio(sample_portfolio)
+# # 3- Sample Strategies ------------------------------------------------------
+# # Uncomment and run the sample strategies if needed
+# 
+# # # Load sample strategies
+# for (sample_strategy in list.files(
+#   path = "src/traders/sample",
+#   pattern = "\\.R$",
+#   full.names = TRUE
+# )) {
+#   source(sample_strategy)
+# }
+# # Run Sample Strategies
+# sample_portfolio <- rbindlist(
+#   lapply_par_default(
+#     c('market', 'value', 'size', 'momentum', 'value_momentum'),
+#    get_portfolio
+#   )
+# )
+# 
+# # Calculate performance metrics for each strategy
+#  sample_performance <- rbindlist(
+#   lapply_par_default(
+#     c('market', 'value', 'size', 'momentum', 'value_momentum'),
+#     function(strategy) get_performance(strategy, trading_cost = 0, data = sample_portfolio)
+#   )
+# )
+# # Plot portfolio cumulative returns
+# plot_portfolio(sample_portfolio)
 
 # 4- Construct your own strategy --------------------------------------------
 
@@ -128,7 +128,8 @@ portfolio <- rbindlist(
   lapply_par_default(
   # lapply(
     c(
-      'market'     # Benchmark strategy
+      'market',     # Benchmark strategy
+      'all_factors_equal_weight' # Additional strategy 
 #      , 'main'     # Your main strategy 
 #      , 'custom_1'  # Additional strategy (replace with actual name)
 #      , 'custom_2'  # Additional strategy (replace with actual name)
@@ -145,7 +146,8 @@ portfolio <- rbindlist(
 performance <- rbindlist(
   lapply_par_default(
     c(
-      'market'     # Benchmark strategy
+      'market',     # Benchmark strategy
+      "all_factors_equal_weight" # Additional strategy 
 #      , 'main'     # Your main strategy
 #      , 'custom_1'  # Additional strategy (replace with actual name)
 #      , 'custom_2'  # Additional strategy (replace with actual name)
