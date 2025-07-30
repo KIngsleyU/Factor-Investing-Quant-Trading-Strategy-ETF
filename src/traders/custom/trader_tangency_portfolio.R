@@ -97,6 +97,11 @@ trader_tangency_portfolio <- function(this_date,
   # 4) Invert for portfolio optimization:
   invSigma <- solve(Sigma_shrunk)
   
+  # 5) calulate mu of stock history
+  mu_hist <- colMeans(R_clean, na.rm = TRUE)
+  mu <- matrix(mu_hist, ncol = 1)
+  mu_T <- matrix(mu_hist, nrow = 1)
+  
   # Step 4: normalize to equal weights across the survivors
   #   E.g. if 50 stocks in top decile, each gets w = 1/50
   this_w[, w := w / sum(w, na.rm = TRUE)]
