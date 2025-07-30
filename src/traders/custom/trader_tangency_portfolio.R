@@ -5,11 +5,14 @@
 #   At each rebalance date, we estimate means and covariances over a 30-year window,
 #   compute the tangency weights, and normalize to sum to one.
 #
-# Dependencies: data.table, stats
+# Dependencies: data.table, stats, ShrinkCovMat
 #
 # Usage: trader_tangency_portfolio(this_date, data=stock, ff_data=ff, last_trade=NULL)
 
-s <- function(this_date,
+# install.packages("ShrinkCovMat")
+# library(ShrinkCovMat)
+
+trader_tangency_portfolio <- function(this_date,
                                       data = stock,
                                       ff_data = ff_factors,
                                       lookback_years = 30,
@@ -73,6 +76,17 @@ s <- function(this_date,
   
   # 2) subset hist to only those rows whose permno is in that vector
   hist_selected <- hist[ permno %in% stocks_selected ]
+  
+  # Pivot to wide matrix: rows = dates, cols = permno
+  exret_wide <- dcast(
+    hist_selected,
+    date   ~ permno,           # rows = dates, columns = each permno
+    value.var = "exret",       # the column whose values fill the matrix
+    fill = NA_real_            # (optional) what to put where data is missing
+  )
+  
+  # 1) Prepare your returns matrix (no NAs):
+  R_clean <- as.matrix(exret_wide[complete.cases(exret_wide), -1, with = FALSE])
   
   # Step 4: normalize to equal weights across the survivors
   #   E.g. if 50 stocks in top decile, each gets w = 1/50
