@@ -19,6 +19,7 @@ trader_tangency_portfolio <- function(this_date,
   # Compute estimation window for history data
   end_date <- as.IDate(this_date) - 1
   start_date <- as.IDate(this_date) - lookback_years * trading_days
+<<<<<<< HEAD
   
   # Prepare excess returns: lag rf, lag mrp (market excess return) by one to avoid lookahead
   ff_window <- ff_data[date >= start_date & date <= end_date]
@@ -31,3 +32,6 @@ trader_tangency_portfolio <- function(this_date,
   hist <- merge(hist, ff_window[, .(date, rf_lag, mrp_lag)], by = "date", all.x = TRUE)
   
 }
+=======
+}
+>>>>>>> 0f6f8d3f5a8a824072aa2d6384a1b4dc46dd9f35
