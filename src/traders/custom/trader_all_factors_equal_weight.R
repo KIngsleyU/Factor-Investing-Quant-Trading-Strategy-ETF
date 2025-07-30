@@ -56,10 +56,6 @@ trader_all_factors_equal_weight <- function(this_date, data = stock, last_trade 
   #   E.g. if 50 stocks in top decile, each gets w = 1/50
   this_w[, w := w / sum(w, na.rm = TRUE)]
   
-  this_w <- this_data[, .(
-    permno,
-    s_value = get_rank(lag_be / lag_me),   # Value: higher B/P → higher rank
-  )]
     
     
   
