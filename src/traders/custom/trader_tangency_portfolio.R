@@ -68,7 +68,7 @@ trader_tangency_portfolio <- function(this_date,
   # Step 3: select the top‑decile stocks (s == 10) and assign them an indicator weight = 1
   this_w <- this_w[, .(
     permno,
-    w = as.integer(s == 10)   # 1 for top‑decile, 0 otherwise
+    w = as.numeric(s == 10)   # 1 for top‑decile, 0 otherwise
   )]
   
   # 1) pull out factor screened out stocks (permnos) 
@@ -97,9 +97,34 @@ trader_tangency_portfolio <- function(this_date,
   # 4) Invert for portfolio optimization:
   invSigma <- solve(Sigma_shrunk)
   
-  # Step 4: normalize to equal weights across the survivors
-  #   E.g. if 50 stocks in top decile, each gets w = 1/50
-  this_w[, w := w / sum(w, na.rm = TRUE)]
+  # 5) calulate mu of stock history
+  mu_hist <- colMeans(R_clean, na.rm = TRUE)
+  mu <- matrix(mu_hist, ncol = 1)
+  mu_T <- matrix(mu_hist, nrow = 1)
+  
+  # 6) rolling average if market excess return
+  mu_market <- mean(ff_window$mrp_lag, na.rm = TRUE)
+  
+  # calculate tangency weight
+  # 1) numerator = Σ^{-1} μ
+  num <- solve(Sigma_shrunk, mu) 
+  #    num is a 2×1 vector
+  
+  # 2) denominator = μᵀ num
+  den <- as.numeric(mu_T %*% num)
+  #    den is a single number
+  
+  # 3) calculate tangency weights
+  tan_w <- (num * mu_market) / den
+  #    divides each element of `num` by `den`
+  
+
+  # final weights with softmax
+  exp_w <- exp(num)
+  w_softmax <- exp_w / sum(exp_w)
+  
+  
+  this_w[permno %in% stocks_selected, w := w_softmax]
   
   
   
