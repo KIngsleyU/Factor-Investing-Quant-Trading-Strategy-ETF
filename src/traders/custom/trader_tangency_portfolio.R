@@ -11,9 +11,23 @@
 
 trader_tangency_portfolio <- function(this_date,
                                       data = stock,
-                                      ff_data = ff,
+                                      ff_data = ff_factors,
                                       lookback_years = 30,
                                       trading_days = 252,
                                       last_trade = NULL) {
+  
+  # Compute estimation window for history data
+  end_date <- as.IDate(this_date) - 1
+  start_date <- as.IDate(this_date) - lookback_years * trading_days
+  
+  # Prepare excess returns: lag rf, lag mrp (market excess return) by one to avoid lookahead
+  ff_window <- ff_data[date >= start_date & date <= end_date]
+  ff_window <- ff_window[, .(date,
+                             rf_lag = shift(rf, 2, type = "lag"),
+                             mrp_lag = shift(mrp, 2, type = "lag"))]
+  
+  # Merge stock data with ff data
+  hist <- data[date >= start_date & date <= end_date]
+  hist <- merge(hist, ff_window[, .(date, rf_lag, mrp_lag)], by = "date", all.x = TRUE)
   
 }
