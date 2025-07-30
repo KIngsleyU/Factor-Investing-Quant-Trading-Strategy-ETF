@@ -9,8 +9,8 @@
 #
 # Usage: trader_tangency_portfolio(this_date, data=stock, ff_data=ff, last_trade=NULL)
 
-# install.packages("ShrinkCovMat")
-# library(ShrinkCovMat)
+# install.packages("cvCovEst")    # CRAN
+# library(cvCovEst)
 
 trader_tangency_portfolio <- function(this_date,
                                       data = stock,
@@ -87,6 +87,15 @@ trader_tangency_portfolio <- function(this_date,
   
   # 1) Prepare your returns matrix (no NAs):
   R_clean <- as.matrix(exret_wide[complete.cases(exret_wide), -1, with = FALSE])
+  
+  # 3) Call the Ledoit–Wolf routine:
+  # nlShrinkLWEst(dat) invokes the analytical estimator presented by Ledoit and Wolf (2018) 
+  # for applying a nonlinear shrinkage function to the sample eigenvalues of the covariance matrix.
+  # link: [https://search.r-project.org/CRAN/refmans/cvCovEst/html/nlShrinkLWEst.html]
+  Sigma_shrunk <- nlShrinkLWEst(R_clean)
+  
+  # 4) Invert for portfolio optimization:
+  invSigma <- solve(Sigma_shrunk)
   
   # Step 4: normalize to equal weights across the survivors
   #   E.g. if 50 stocks in top decile, each gets w = 1/50

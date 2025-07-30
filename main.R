@@ -15,8 +15,8 @@ required_packages <- c(
   "ggplot2",     # for plotting
   "parallel",    # for parallel processing
   "httr",        # for data verify
-  "digest" ,      # for data download
-  "ShrinkCovMat" # for Shrink with ShrinkCovMat and invert
+  "digest" ,    # for data download
+  "cvCovEst"    # for Ledoit-Wolf Linear Shrinkage Estimator to make covar invertible
 )
 
 # Install required packages, only need to run once
