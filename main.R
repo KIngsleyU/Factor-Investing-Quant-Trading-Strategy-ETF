@@ -1,6 +1,6 @@
 # File: main.R
-# Author: [Your Name]
-# Date: [Current Date]
+# Author: Ankish Shenoy
+# Date: July 30th, 2025
 #
 # Description: Main execution script for portfolio construction and backtesting
 #
