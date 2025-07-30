@@ -11,9 +11,12 @@
 
 trader_tangency_portfolio <- function(this_date,
                                       data = stock,
-                                      ff_data = ff,
+                                      ff_data = ff_factors,
                                       lookback_years = 30,
                                       trading_days = 252,
                                       last_trade = NULL) {
   
+  # Compute estimation window for history data
+  end_date <- as.IDate(this_date) - 1
+  start_date <- as.IDate(this_date) - lookback_years * trading_days
 }
