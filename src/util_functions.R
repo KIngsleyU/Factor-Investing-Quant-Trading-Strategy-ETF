@@ -57,6 +57,7 @@ get_portfolio <- function(trader_name = "main",
                          data = stock,
                          date_list = stock[, unique(date)]) {
   # Function: get_portfolio()
+  
   # Purpose: Construct portfolio weights and calculate performance metrics for a trading strategy
   #
   # Input: 
@@ -102,6 +103,8 @@ get_portfolio <- function(trader_name = "main",
   last_trade <- NULL
 
   for (i in 1:nrow(portfolio)) {
+    # cat("this_date:", this_date, "\n")
+    # cat("Inside get_portfolio():", "\n")
     this_trade <- trader(portfolio$date[i], last_trade = last_trade)
     
     set(portfolio, i, "ret", value = this_trade$ret)

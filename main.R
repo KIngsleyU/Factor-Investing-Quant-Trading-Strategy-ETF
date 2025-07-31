@@ -131,7 +131,8 @@ portfolio <- rbindlist(
     c(
       'market',     # Benchmark strategy
       'all_factors_equal_weight', # Additional strategy 
-      "all_factors_weighted" # Additional strategy 
+      "all_factors_weighted", # Additional strategy 
+      "tangency_portfolio"
 #      , 'main'     # Your main strategy 
 #      , 'custom_1'  # Additional strategy (replace with actual name)
 #      , 'custom_2'  # Additional strategy (replace with actual name)
@@ -150,7 +151,8 @@ performance <- rbindlist(
     c(
       'market',     # Benchmark strategy
       "all_factors_equal_weight", # Additional strategy 
-      "all_factors_weighted" # Additional strategy 
+      "all_factors_weighted", # Additional strategy
+      "tangency_portfolio"
 #      , 'main'     # Your main strategy
 #      , 'custom_1'  # Additional strategy (replace with actual name)
 #      , 'custom_2'  # Additional strategy (replace with actual name)

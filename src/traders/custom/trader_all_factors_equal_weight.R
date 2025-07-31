@@ -42,14 +42,18 @@ trader_all_factors_equal_weight <- function(this_date, data = stock, last_trade 
   #   We *long* Value (maximize), *short* Size (minimize, so subtract s_size),
   #   long Momentum  & Profitability (maximize), and short Investment (manimize).
   #   Then re‑rank that combination into deciles 1…10.
-  this_w <- this_w[, .(
-    permno,
-    s = get_rank(s_value - s_size + s_mom + s_profitability - s_investment))]
+  this_w <- this_w[, .(permno, s = get_rank(
+    fcoalesce(as.numeric(s_value),          0)  -
+      fcoalesce(as.numeric(s_size),           0)  +
+      fcoalesce(as.numeric(s_mom),            0)  +
+      fcoalesce(as.numeric(s_profitability),  0)  -
+      fcoalesce(as.numeric(s_investment),     0)
+  ))]
   
   # Step 3: select the top‑decile stocks (s == 10) and assign them an indicator weight = 1
-  this_w <- this_w[, .(
+  this_w <- this_w[s > 0, .(
     permno,
-    w = as.integer(s == 10)   # 1 for top‑decile, 0 otherwise
+    w = as.numeric(s == 10)   # 1 for top‑decile, 0 otherwise
   )]
   
   # Step 4: normalize to equal weights across the survivors

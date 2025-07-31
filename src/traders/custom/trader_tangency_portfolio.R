@@ -20,6 +20,7 @@ trader_tangency_portfolio <- function(this_date,
                                       last_trade = NULL) {
   
   # Compute estimation window for history data
+  # this_date = as.IDate(14614)
   end_date <- as.IDate(this_date) - 1
   start_date <- as.IDate(this_date) - lookback_years * trading_days
   
@@ -31,10 +32,14 @@ trader_tangency_portfolio <- function(this_date,
   
   # Merge stock data with ff data
   hist <- data[date >= start_date & date <= end_date]
+  
+  if (sum(!is.nan(hist$date)) == 0) {
+    return(trader_all_factors_weighted(as.IDate(this_date), last_trade = last_trade))
+  }
   hist <- merge(hist, ff_window[, .(date, rf_lag, mrp_lag)], by = "date", all.x = TRUE)
   
   # Compute excess returns per stock
-  hist[, exret := ret - rf_lag]
+  hist[, exret := shift(ret, 2, type = "lag") - rf_lag]
   
   
   # stock screening stage
@@ -61,12 +66,20 @@ trader_tangency_portfolio <- function(this_date,
   #   We *long* Value (maximize), *short* Size (minimize, so subtract s_size),
   #   long Momentum  & Profitability (maximize), and short Investment (manimize).
   #   Then re‑rank that combination into deciles 1…10.
-  this_w <- this_w[, .(
-    permno,
-    s = get_rank(s_value - s_size + s_mom + s_profitability - s_investment))]
+  # this_w <- this_w[, .(
+  #   permno,
+  #   s = get_rank(s_value - s_size + s_mom + s_profitability - s_investment))]
+  
+  this_w <- this_w[, .(permno, s = get_rank(
+                            fcoalesce(as.numeric(s_value),          0)  -
+                            fcoalesce(as.numeric(s_size),           0)  +
+                            fcoalesce(as.numeric(s_mom),            0)  +
+                            fcoalesce(as.numeric(s_profitability),  0)  -
+                            fcoalesce(as.numeric(s_investment),     0)
+  ))]
   
   # Step 3: select the top‑decile stocks (s == 10) and assign them an indicator weight = 1
-  this_w <- this_w[, .(
+  this_w <- this_w[s > 0, .(
     permno,
     w = as.numeric(s == 10)   # 1 for top‑decile, 0 otherwise
   )]
@@ -86,7 +99,15 @@ trader_tangency_portfolio <- function(this_date,
   )
   
   # 1) Prepare your returns matrix (no NAs):
+  # cat("this_date:", this_date, "\n")
   R_clean <- as.matrix(exret_wide[complete.cases(exret_wide), -1, with = FALSE])
+  
+  # if row is less than 2, can do calculate covariance matrix
+  dim_R_clean <- dim(R_clean)
+  if (dim_R_clean[1] <= 1) {
+    return(trader_all_factors_weighted(as.IDate(this_date), last_trade = last_trade))
+  }
+  
   
   # 3) Call the Ledoit–Wolf routine:
   # nlShrinkLWEst(dat) invokes the analytical estimator presented by Ledoit and Wolf (2018) 
@@ -164,3 +185,4 @@ trader_tangency_portfolio <- function(this_date,
     w = list(this_w)
   ))
 }
+# get_portfolio(trader_name = "tangency_portfolio")
