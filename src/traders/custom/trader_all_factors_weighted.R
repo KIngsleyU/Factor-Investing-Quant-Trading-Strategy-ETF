@@ -45,10 +45,10 @@ trader_all_factors_weighted <- function(this_date, data = stock, last_trade = NU
   #   long Momentum  & Profitability (maximize), and short Investment (manimize).
   #   Then re‑rank that combination into deciles 1…10.
   this_w <- this_w[, .(permno, s = get_rank(
-    fcoalesce(as.numeric(s_value),          0)  -
+      fcoalesce(as.numeric(s_value),          0)  -
       fcoalesce(as.numeric(s_size),           0)  +
-      fcoalesce(as.numeric(s_mom),            0)  +
-      fcoalesce(as.numeric(s_profitability),  0)  -
+      1.5* fcoalesce(as.numeric(s_mom),            0)  +
+      1.5* fcoalesce(as.numeric(s_profitability),  0)  -
       fcoalesce(as.numeric(s_investment),     0)
   ))]
   

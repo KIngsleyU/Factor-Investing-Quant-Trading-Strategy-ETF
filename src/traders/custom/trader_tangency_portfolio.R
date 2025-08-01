@@ -34,6 +34,7 @@ trader_tangency_portfolio <- function(this_date,
   hist <- data[date >= start_date & date <= end_date]
   
   if (sum(!is.nan(hist$date)) == 0) {
+    # cat("No history\n")
     return(trader_all_factors_weighted(as.IDate(this_date), last_trade = last_trade))
   }
   hist <- merge(hist, ff_window[, .(date, rf_lag, mrp_lag)], by = "date", all.x = TRUE)
@@ -71,11 +72,11 @@ trader_tangency_portfolio <- function(this_date,
   #   s = get_rank(s_value - s_size + s_mom + s_profitability - s_investment))]
   
   this_w <- this_w[, .(permno, s = get_rank(
-                            fcoalesce(as.numeric(s_value),          0)  -
-                            fcoalesce(as.numeric(s_size),           0)  +
-                            fcoalesce(as.numeric(s_mom),            0)  +
-                            fcoalesce(as.numeric(s_profitability),  0)  -
-                            fcoalesce(as.numeric(s_investment),     0)
+                            0.1 * fcoalesce(as.numeric(s_value), 0)    - # lower exposure to the value factor
+                            0.2 * fcoalesce(as.numeric(s_size), 0)     +
+                            0.7 * fcoalesce(as.numeric(s_mom), 0)       +
+                            1.5 * fcoalesce(as.numeric(s_profitability), 0)  -
+                            fcoalesce(as.numeric(s_investment), 0)
   ))]
   
   # Step 3: select the top‑decile stocks (s == 10) and assign them an indicator weight = 1
@@ -100,23 +101,54 @@ trader_tangency_portfolio <- function(this_date,
   
   # 1) Prepare your returns matrix (no NAs):
   # cat("this_date:", this_date, "\n")
-  R_clean <- as.matrix(exret_wide[complete.cases(exret_wide), -1, with = FALSE])
+  # R_clean <- as.matrix(exret_wide[complete.cases(exret_wide), -1, with = FALSE])
   
+  # --- 2) LOCF per-column, then fill leading NAs with 0 ---
+  cols <- setdiff(names(exret_wide), "date")
+  
+  # detect fully‐NA columns
+  all_na <- sapply(exret_wide[, ..cols], function(x) all(is.na(x)))
+  # drop them
+  exret_wide[, (names(all_na)[all_na]) := NULL]
+  
+  cols <- setdiff(names(exret_wide), "date")
+  exret_wide[, (cols) := lapply(.SD, function(x) {
+    # forward fill, leaving leading NAs
+    x2 <- nafill(x, type = "locf")
+    # backward fill leading gaps (first non‐NA) -> ensures no NA at top
+    x3 <- nafill(x2, type = "nocb")
+    # # catch-all: if still NA (i.e. column was entirely missing), set to 0
+    # x3[is.na(x3)] <- 0
+    x3
+  }), .SDcols = cols]
+  
+  R_clean <- as.matrix(exret_wide[, -1, with = FALSE])
+  
+  # Remove columns with zero variance
+  # epsilon <- 1e-10
+  # near_zero_var_cols <- apply(R_clean, 2, function(x) var(x, na.rm = TRUE) < epsilon)
+  # R_clean <- R_clean[, !near_zero_var_cols]
+
+  # 67029
   # if row is less than 2, can do calculate covariance matrix
   dim_R_clean <- dim(R_clean)
   if (dim_R_clean[1] <= 1) {
+    # cat("-dim_exret_wide:", dim(exret_wide), "-dim_R_clean:", dim_R_clean, "low dim\n")
     return(trader_all_factors_weighted(as.IDate(this_date), last_trade = last_trade))
   }
   
+  # S_pairwise <- cov(R_clean, use="pairwise.complete.obs")
+  # Sigma_shrunk <- linearShrinkLWEst(S_pairwise)
   
   # 3) Call the Ledoit–Wolf routine:
   # nlShrinkLWEst(dat) invokes the analytical estimator presented by Ledoit and Wolf (2018) 
   # for applying a nonlinear shrinkage function to the sample eigenvalues of the covariance matrix.
   # link: [https://search.r-project.org/CRAN/refmans/cvCovEst/html/nlShrinkLWEst.html]
-  Sigma_shrunk <- nlShrinkLWEst(R_clean)
+  # Sigma_shrunk <- nlShrinkLWEst(R_clean)
+  Sigma_shrunk <- linearShrinkLWEst(R_clean)
   
-  # 4) Invert for portfolio optimization:
-  invSigma <- solve(Sigma_shrunk)
+  # # 4) Invert for portfolio optimization:
+  # invSigma <- solve(Sigma_shrunk)
   
   # 5) calulate mu of stock history
   mu_hist <- colMeans(R_clean, na.rm = TRUE)
@@ -145,7 +177,8 @@ trader_tangency_portfolio <- function(this_date,
   w_softmax <- exp_w / sum(exp_w)
   
   
-  this_w[permno %in% stocks_selected, w := w_softmax]
+  matched_idx <- match(this_w$permno, rownames(w_softmax))
+  this_w[, w := w_softmax[matched_idx]]
   
   
   
@@ -179,6 +212,8 @@ trader_tangency_portfolio <- function(this_date,
     }
   }
   
+  # cat("on", as.character(as.IDate(this_date)), "Return:", this_ret, "Turnover:", this_turnover, "\n")
+    
   return(list(
     ret = this_ret,
     turnover = this_turnover,

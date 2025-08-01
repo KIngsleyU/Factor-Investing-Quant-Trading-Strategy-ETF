@@ -16,7 +16,9 @@ required_packages <- c(
   "parallel",    # for parallel processing
   "httr",        # for data verify
   "digest" ,    # for data download
-  "cvCovEst"    # for Ledoit-Wolf Linear Shrinkage Estimator to make covar invertible
+  "cvCovEst",    # for Ledoit-Wolf nonLinear Shrinkage Estimator to make covar invertible
+  "norm",
+  "nlshrink"    # for Ledoit-Wolf Linear Shrinkage Estimator to make covar invertible
 )
 
 # Install required packages, only need to run once
