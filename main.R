@@ -1,6 +1,6 @@
 # File: main.R
-# Author: [Your Name]
-# Date: [Current Date]
+# Author: [Brandy Bao]
+# Date: [Aug 2, 2025]
 #
 # Description: Main execution script for portfolio construction and backtesting
 #
@@ -78,23 +78,23 @@ stock[, momentum := shift(cumulative_log_ret, momentum_start) -
 #   full.names = TRUE
 # )) {
 #   source(sample_strategy)
-# }
+ }
 # # Run Sample Strategies
 # sample_portfolio <- rbindlist(
-#   lapply_par_default(
+#  lapply(
 #     c('market', 'value', 'size', 'momentum', 'value_momentum'),
 #     get_portfolio
 #   )
 # )
 # # Calculate performance metrics for each strategy
-# sample_performance <- rbindlist(
-#   lapply_par_default(
-#     c('market', 'value', 'size', 'momentum', 'value_momentum'),
-#     function(strategy) get_performance(strategy, trading_cost = 0, data = sample_portfolio)
-#   )
-# )
+ sample_performance <- rbindlist(
+   lapply(
+     c('market', 'value', 'size', 'momentum', 'value_momentum'),
+     function(strategy) get_performance(strategy, trading_cost = 0, data = sample_portfolio)
+   )
+ )
 # # Plot portfolio cumulative returns
-# plot_portfolio(sample_portfolio)
+ plot_portfolio(sample_portfolio)
 
 # 4- Construct your own strategy --------------------------------------------
 
@@ -144,10 +144,10 @@ performance <- rbindlist(
   lapply_par_default(
     c(
       'market'     # Benchmark strategy
-      , 'main'     # Your main strategy
-#      , 'custom_1'  # Additional strategy (replace with actual name)
-#      , 'custom_2'  # Additional strategy (replace with actual name)
-#      , 'custom_3'  # Additional strategy (replace with actual name)
+      , 'trader_main'     # Your main strategy
+      , 'trader_quality_momentum'  # Additional strategy (replace with actual name)
+      , 'trader_value_momentum'  # Additional strategy (replace with actual name)
+      , 'trader_low_investment'  # Additional strategy (replace with actual name)
     ),
     function(strategy) get_performance(strategy, trading_cost = 0, data = portfolio)
   )
