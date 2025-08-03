@@ -1,6 +1,6 @@
 # File: main.R
-# Author: Ankish Shenoy
-# Date: July 30th, 2025
+# Author: [Ankish Shenoy]
+# Date: [July 30th, 2025]
 #
 # Description: Main execution script for portfolio construction and backtesting
 #
@@ -167,4 +167,3 @@ if (!is.null(performance)) {
 # plot_portfolio(portfolio[strategy == "main"])
 
 plot_portfolio(portfolio)
-test
