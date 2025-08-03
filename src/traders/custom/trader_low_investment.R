@@ -24,18 +24,31 @@ trader_low_investment <- function(this_date, data = stock, last_trade = NULL) {
   # Rank in ascending order so low investment gets high rank
   this_data[, investment_rank := rank(-lag_i2a, na.last = "keep")]
   
-  # Select top 30% of stocks by investment rank (lowest investment rates)
-  valid_stocks <- this_data[!is.na(investment_rank)]
+  # Add momentum filter to avoid declining low-investment stocks
+  this_data[, momentum_rank := rank(momentum, na.last = "keep")]
+  
+  # Add profitability filter to focus on quality low-investment companies
+  this_data[, roe_rank := rank(lag_roe, na.last = "keep")]
+  
+  # Combined score: 50% investment, 30% momentum, 20% profitability
+  this_data[, combined_score := ifelse(
+    !is.na(investment_rank) & !is.na(momentum_rank) & !is.na(roe_rank),
+    0.5 * investment_rank + 0.3 * momentum_rank + 0.2 * roe_rank,
+    NA
+  )]
+  
+  # Select top 20% of stocks by combined score (more selective)
+  valid_stocks <- this_data[!is.na(combined_score)]
+ 
   
   if (nrow(valid_stocks) > 0) {
-    # Get 70th percentile cutoff (top 30% of stocks with lowest investment)
-    cutoff <- quantile(valid_stocks$investment_rank, 0.7, na.rm = TRUE)
+    # Get 80th percentile cutoff (top 20% of stocks with lowest investment)
+    cutoff <- quantile(valid_stocks$investment_rank, 0.8, na.rm = TRUE)
     selected_stocks <- valid_stocks[investment_rank >= cutoff]
     
-    # Market cap weighting within selected stocks
-    # This provides liquidity and reduces concentration risk
-    this_w <- selected_stocks[!is.na(lag_me) & lag_me > 0, 
-                              .(permno, w = lag_me)]
+    # Equal weighting to reduce concentration risk
+    # This should improve information ratio vs market cap weighting
+    this_w <- selected_stocks[, .(permno, w = 1)]
     this_w[, w := w / sum(w, na.rm = TRUE)]
   } else {
     # No valid stocks - create empty portfolio
