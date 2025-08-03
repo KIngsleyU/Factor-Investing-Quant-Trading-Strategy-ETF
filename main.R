@@ -78,7 +78,7 @@ stock[, momentum := shift(cumulative_log_ret, momentum_start) -
 #   full.names = TRUE
 # )) {
 #   source(sample_strategy)
- }
+# }
 # # Run Sample Strategies
 # sample_portfolio <- rbindlist(
 #  lapply(
@@ -86,15 +86,15 @@ stock[, momentum := shift(cumulative_log_ret, momentum_start) -
 #     get_portfolio
 #   )
 # )
-# # Calculate performance metrics for each strategy
- sample_performance <- rbindlist(
-   lapply(
-     c('market', 'value', 'size', 'momentum', 'value_momentum'),
-     function(strategy) get_performance(strategy, trading_cost = 0, data = sample_portfolio)
-   )
- )
+# Calculate performance metrics for each strategy
+# sample_performance <- rbindlist(
+#   lapply(
+#     c('market', 'value', 'size', 'momentum', 'value_momentum'),
+#     function(strategy) get_performance(strategy, trading_cost = 0, data = sample_portfolio)
+#   )
+# )
 # # Plot portfolio cumulative returns
- plot_portfolio(sample_portfolio)
+# plot_portfolio(sample_portfolio)
 
 # 4- Construct your own strategy --------------------------------------------
 
@@ -124,13 +124,13 @@ for (custom_strategy in list.files(
 
 portfolio <- rbindlist(
   # replace with lapply if parallel session fails
-  lapply_par_default( 
+  lapply( 
     c(
       'market'     # Benchmark strategy
       , 'main'     # Your main strategy 
-#      , 'custom_1'  # Additional strategy (replace with actual name)
-#      , 'custom_2'  # Additional strategy (replace with actual name)
-#      , 'custom_3'  # Additional strategy (replace with actual name)
+      , 'quality_momentum'  # Additional strategy (replace with actual name)
+      , 'value_momentum'  # Additional strategy (replace with actual name)
+      , 'low_investment'  # Additional strategy (replace with actual name)
     ),
     get_portfolio
   )
@@ -141,13 +141,13 @@ portfolio <- rbindlist(
 
 # Calculate performance metrics
 performance <- rbindlist(
-  lapply_par_default(
+  lapply(
     c(
       'market'     # Benchmark strategy
       , 'trader_main'     # Your main strategy
-      , 'trader_quality_momentum'  # Additional strategy (replace with actual name)
-      , 'trader_value_momentum'  # Additional strategy (replace with actual name)
-      , 'trader_low_investment'  # Additional strategy (replace with actual name)
+      , 'quality_momentum'  # Additional strategy (replace with actual name)
+      , 'value_momentum'  # Additional strategy (replace with actual name)
+      , 'low_investment'  # Additional strategy (replace with actual name)
     ),
     function(strategy) get_performance(strategy, trading_cost = 0, data = portfolio)
   )
