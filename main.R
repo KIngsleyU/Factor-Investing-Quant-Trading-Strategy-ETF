@@ -167,3 +167,4 @@ if (!is.null(performance)) {
 # plot_portfolio(portfolio[strategy == "main"])
 
 plot_portfolio(portfolio)
+test
