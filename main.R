@@ -176,5 +176,7 @@ if (!is.null(performance)) {
 # Plot portfolio cumulative returns
 # To plot a single strategy, use the following code
 # plot_portfolio(portfolio[strategy == "main"])
+plot_portfolio(portfolio[strategy == "main"])
+ggsave("main_portfolio.png", plot = last_plot(), path = output_dir, width = 10, height = 6)
 
 plot_portfolio(portfolio)
