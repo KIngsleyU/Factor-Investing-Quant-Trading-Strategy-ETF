@@ -23,6 +23,10 @@ trader_main <- function(this_date, data = stock, last_trade = NULL) {
   
   # Calculate the value score by
   today_data[, value_score := log(lag_be / lag_me)]
+  
+  # lets try z-scores for momentum / value
+  today_data[, z_momentum := scale(momentum)]
+  today_data[, z_value := scale(value_score)]
 
   # Return a list containing:
   # - ret: portfolio return for this period 
