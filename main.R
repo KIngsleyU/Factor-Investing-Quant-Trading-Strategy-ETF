@@ -144,7 +144,7 @@ performance <- rbindlist(
   lapply(
     c(
       'market'     # Benchmark strategy
-      , 'trader_main'     # Your main strategy
+      , 'main'     # Your main strategy
       , 'quality_momentum'  # Additional strategy (replace with actual name)
       , 'value_momentum'  # Additional strategy (replace with actual name)
       , 'low_investment'  # Additional strategy (replace with actual name)

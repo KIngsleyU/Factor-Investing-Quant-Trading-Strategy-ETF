@@ -1,6 +1,6 @@
 # File: util_functions.R
-# Author: [Your Name]
-# Date: [Current Date]
+# Author: [Brandy Bao]
+# Date: [Aug 2, 2025]
 #
 # Description: This file contains utility functions for portfolio construction and analysis
 #              in stock trading strategy backtests. It provides essential helper functions
