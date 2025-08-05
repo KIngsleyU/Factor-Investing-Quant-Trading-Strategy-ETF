@@ -54,6 +54,12 @@ trader_main <- function(this_date, data = stock, last_trade = NULL) {
     merged_weights <- merge(this_w, last_w, by ="permno",all= TRUE)
     merged_weights[is.na(weight.x), weight.x := 0]
     merged_weights[is.na(weight.y), weight.y := 0]
+    
+    # Turnover: sum of absolute weight changes divided by 2
+    this_turnover <- sum(abs(merged_weights$weight.x - merged_weights$weight.y))/ 2
+  } else {
+    this_turnover <- 0
+  }
 
   # Return a list containing:
   # - ret: portfolio return for this period 
