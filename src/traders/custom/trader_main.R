@@ -34,6 +34,9 @@ trader_main <- function(this_date, data = stock, last_trade = NULL) {
   # Select top 100 stocks by combo_score
   top_n <- 100
   today_data <- today_data[order(-combo_score)][1:min(.N, top_n)]
+  
+  # Assign equal weights
+  today_data[, weight := 1/ .N]
 
   # Return a list containing:
   # - ret: portfolio return for this period 
