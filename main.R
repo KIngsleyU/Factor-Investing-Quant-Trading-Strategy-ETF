@@ -1,6 +1,6 @@
 # File: main.R
-# Author: [Your Name]
-# Date: [Current Date]
+# Author: [Brandy Bao]
+# Date: [Aug 2, 2025]
 #
 # Description: Main execution script for portfolio construction and backtesting
 #
@@ -113,15 +113,21 @@ stock_hist
 # }
 # # Run Sample Strategies
 # sample_portfolio <- rbindlist(
-#   lapply_par_default(
+#  lapply(
 #     c('market', 'value', 'size', 'momentum', 'value_momentum'),
 #    get_portfolio
 #   )
 # )
+
+# Calculate performance metrics for each strategy
+# sample_performance <- rbindlist(
+#   lapply(
+
 # 
 # # Calculate performance metrics for each strategy
 #  sample_performance <- rbindlist(
 #   lapply_par_default(
+#     main
 #     c('market', 'value', 'size', 'momentum', 'value_momentum'),
 #     function(strategy) get_performance(strategy, trading_cost = 0, data = sample_portfolio)
 #   )
@@ -157,18 +163,21 @@ for (custom_strategy in list.files(
 
 portfolio <- rbindlist(
   # replace with lapply if parallel session fails
-  # lapply_par_default(
-  lapply(
+  lapply( 
     c(
-      'market',     # Benchmark strategy
+      'market'     # Benchmark strategy
+#       , 'quality_momentum'  # Additional strategy (replace with actual name)
+      , 'value_momentum'  # Additional strategy (replace with actual name)
+#       , 'low_investment'  # Additional strategy (replace with actual name)
       'all_factors_equal_weight', # Additional strategy 
-      "all_factors_weighted", # Additional strategy 
+#       "all_factors_weighted", # Additional strategy 
       "factor_market_beta"
       # "tangency_portfolio"
 #      , 'main'     # Your main strategy 
 #      , 'custom_1'  # Additional strategy (replace with actual name)
 #      , 'custom_2'  # Additional strategy (replace with actual name)
 #      , 'custom_3'  # Additional strategy (replace with actual name)
+
     ),
     get_portfolio
   )
@@ -179,17 +188,21 @@ portfolio <- rbindlist(
 
 # Calculate performance metrics
 performance <- rbindlist(
-  lapply_par_default(
+  lapply(
     c(
-      'market',     # Benchmark strategy
-      "all_factors_equal_weight", # Additional strategy 
-      "all_factors_weighted", # Additional strategy
+      'market'     # Benchmark strategy
+#       , 'quality_momentum'  # Additional strategy (replace with actual name)
+      , 'value_momentum'  # Additional strategy (replace with actual name)
+#       , 'low_investment'  # Additional strategy (replace with actual name)
+      'all_factors_equal_weight', # Additional strategy 
+#       "all_factors_weighted", # Additional strategy 
       "factor_market_beta"
       # "tangency_portfolio"
-#      , 'main'     # Your main strategy
+#      , 'main'     # Your main strategy 
 #      , 'custom_1'  # Additional strategy (replace with actual name)
 #      , 'custom_2'  # Additional strategy (replace with actual name)
 #      , 'custom_3'  # Additional strategy (replace with actual name)
+
     ),
     function(strategy) get_performance(strategy, trading_cost = 0, data = portfolio)
   )
