@@ -43,7 +43,7 @@ output_dir <- "output"                # Directory for output files
 # The data description is available in the README.md file
 # Stock data will be saved as `stock` variable
 # Fama-French factors data will be saved as `ff_factors` variable
-# source("src/load_data.R")
+source("src/load_data.R")
 
 # Load utility functions for portfolio construction and backtesting
 source("src/util_functions.R")
@@ -77,11 +77,11 @@ stock[, momentum := shift(cumulative_log_ret, momentum_start) -
              shift(cumulative_log_ret, momentum_end)]
 
 # merge stock with ff_factors to calculate excess market returns then calculate 3months rolling market beta
-stock <- merge(stock, ff_factors[, .(date, lag_rf = shift(rf, 0), lag_mrp = shift(mrp, 0))], by = c("date"), all.x = TRUE)
-stock[, exret := shift(ret, 0) - lag_rf]
+stock <- merge(stock, ff_factors[, .(date, rf, mrp)], by = c("date"), all.x = TRUE)
+stock[, exret := ret - rf]
 stock[, beta_mkt := 
         rollapplyr(
-          data = cbind(exret, lag_mrp),
+          data = cbind(exret, mrp),
           width = 63,
           FUN = function(X) {
             # X is a 252×2 matrix: col1=ret_ex, col2=mrp
@@ -98,6 +98,7 @@ stock[, beta_mkt:=shift(beta_mkt, 2)]
 # load stock_hist, which is a merge of stock from year 2005 - 2009 with current stock data
 # for tangency weights
 source("src/load_more_data.R")
+stock_hist
 
 # # 3- Sample Strategies ------------------------------------------------------
 # # Uncomment and run the sample strategies if needed
