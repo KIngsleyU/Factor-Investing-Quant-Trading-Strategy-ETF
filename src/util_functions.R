@@ -57,6 +57,7 @@ get_portfolio <- function(trader_name = "main",
                          data = stock,
                          date_list = stock[, unique(date)]) {
   # Function: get_portfolio()
+  
   # Purpose: Construct portfolio weights and calculate performance metrics for a trading strategy
   #
   # Input: 
@@ -81,10 +82,21 @@ get_portfolio <- function(trader_name = "main",
     trader <- get(paste0("trader_", trader_name))
   }
   
+  # monthly rebalancing 1st of every month
+  monthly_rebal <- date_list[!duplicated(format(date_list, "%Y-%m"))]
+  
+  # 10 trading days rebalancing
+  rebalance_10d <- date_list[seq(1, length(date_list), by = 10)]
+  
+  # 5 trading days rebalancing
+  rebalance_5d <- date_list[seq(1, length(date_list), by = 5)]
+  
   # Initialize portfolio results data.table
   # This will store the results for each date in the backtest period
   portfolio <- data.table(
-    date = date_list,           # Trading dates
+    # date = monthly_rebal,           # Trading dates
+    # date = rebalance_5d,
+    date = date_list,
     strategy = trader_name,     # Strategy identifier
     ret = NaN,                  # Portfolio return (to be calculated)
     turnover = NaN,             # Portfolio turnover (to be calculated)
@@ -102,6 +114,8 @@ get_portfolio <- function(trader_name = "main",
   last_trade <- NULL
 
   for (i in 1:nrow(portfolio)) {
+    # cat("this_date:", this_date, "\n")
+    # cat("Inside get_portfolio():", "\n")
     this_trade <- trader(portfolio$date[i], last_trade = last_trade)
     
     set(portfolio, i, "ret", value = this_trade$ret)

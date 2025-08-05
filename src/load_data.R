@@ -130,4 +130,3 @@ cat("Stock date range:", as.character(min(stock$date)), "to", as.character(max(s
 cat("FF factors dataset dimensions:", nrow(ff_factors), "rows ×", ncol(ff_factors), "columns\n")
 cat("FF factors column names:", paste(names(ff_factors), collapse = ", "), "\n")
 cat("FF factors date range:", as.character(min(ff_factors$date)), "to", as.character(max(ff_factors$date)), "\n\n")
-
