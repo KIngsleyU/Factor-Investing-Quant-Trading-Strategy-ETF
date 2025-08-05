@@ -43,6 +43,12 @@ trader_main <- function(this_date, data = stock, last_trade = NULL) {
   
   # Portfolio weights for today
   this_w <- today_data[,.(permno, weight)]
+  
+  # Compute turnover if last_trade is available
+  if (!is.null(last_trade)) {
+    last_w <- last_trade$w[[1]]
+    setkey(last_w, permno)
+    setkey(this_w, permno)
 
   # Return a list containing:
   # - ret: portfolio return for this period 
