@@ -37,6 +37,9 @@ trader_main <- function(this_date, data = stock, last_trade = NULL) {
   
   # Assign equal weights
   today_data[, weight := 1/ .N]
+  
+  # Portfolio return = weighted sum of today's returns
+  this_ret <- weighted.mean.na.rm(today_data$ret, today_data$weight)
 
   # Return a list containing:
   # - ret: portfolio return for this period 
