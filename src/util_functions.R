@@ -95,7 +95,8 @@ get_portfolio <- function(trader_name = "main",
   # This will store the results for each date in the backtest period
   portfolio <- data.table(
     # date = monthly_rebal,           # Trading dates
-    date = rebalance_5d,
+    # date = rebalance_5d,
+    date = date_list,
     strategy = trader_name,     # Strategy identifier
     ret = NaN,                  # Portfolio return (to be calculated)
     turnover = NaN,             # Portfolio turnover (to be calculated)

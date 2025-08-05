@@ -1,67 +1,61 @@
 ## File: trader_all_factors_equal_weight.R
 #
-# Description: 
-#   Implements an equal‑weight long‑only multi‑factor screen.
-#   At each rebalance date, we compute six factor scores per stock,
-#   build a composite signal, then equally weight the top decile.
+# DESCRIPTION:
+# At each rebalance date, screen the universe by six factor scores
+# (Value, Size, Momentum, Profitability, Investment),
+# build a composite signal, then allocate equally across the top decile.
 #
-# Dependencies: data.table
+# DEPENDENCIES:
+# data.table, fcoalesce(), get_rank()
 #
-# Usage: trader_all_factors_equal_weight(this_date, data=stock, last_trade=NULL)
+# USAGE:
+# trader_all_factors_weighted(this_date, data = stock, last_trade = NULL)
 
-trader_all_factors_equal_weight <- function(this_date, data = stock, last_trade = NULL) {
-  # Function: trader_all_factors_equal_weight()
-  # Purpose: Implement value strategy based on book-to-market ratio
-  # Input:
-  #   - this_date: Current trading date
-  #   - data: Stock data (default: stock)
-  #   - last_trade: Previous portfolio
-  # Output:
-  #   - List with portfolio weights, return, and turnover
+
+trader_all_factors_equal_weight <- function(this_date,
+                                            data = stock,
+                                            last_trade = NULL) {
   
-  # Subset the full stock data to only today’s observations
-  this_data <- data[date == this_date]
+  # FILTER TODAY’S OBSERVATIONS
+  # Subset the full `stock` table to the rows matching `this_date`.
+  this_data <- data[date==this_date]
   
-  # Step 1: compute individual factor ranks ("signals") per stock
-  #   - lag_be/lag_me: book‑to‑market (Value)
-  #   - lag_me: market cap (Size)
-  #   - momentum: past return (Momentum)
-  #   - lag_roe: profitability (RMW)
-  #   - lag_i2a: investment ratio (CMA)
   
+  # COMPUTE FACTOR RANKS (signals)
+  # For each stock, compute decile ranks of:
+  #  - Value       = lag_be / lag_me       (high B/M → high rank)
+  #  - Size        = lag_me                (large ME → high rank; will invert)
+  #  - Momentum    = momentum              (strong past returns → high rank)
+  #  - Profitability = lag_roe             (high ROE → high rank)
+  #  - Investment  = lag_i2a               (high I2A → high rank; will invert)
   this_w <- this_data[, .(
     permno,
     s_value = get_rank(lag_be / lag_me),  # Value: higher B/P → higher rank
     s_size = get_rank(lag_me),            # Size: larger ME → higher rank (we’ll invert later)
     s_mom = get_rank(momentum),           # Momentum: stronger past returns → higher rank
     s_profitability = get_rank(lag_roe),  # Profitability: higher ROE → higher rank
-    s_investment = get_rank(lag_i2a)      # Investment: higher I2A → higher rank (we’ll invert)
+    s_investment = get_rank(lag_i2a)     # Investment: higher I2A → higher rank (we’ll invert)
   )]
   
-  # Step 2: form a composite score by adding/subtracting factor ranks
-  #   We *long* Value (maximize), *short* Size (minimize, so subtract s_size),
-  #   long Momentum  & Profitability (maximize), and short Investment (manimize).
-  #   Then re‑rank that combination into deciles 1…10.
-  this_w <- this_w[, .(permno, s = get_rank(
-    fcoalesce(as.numeric(s_value),          0)  -
-      fcoalesce(as.numeric(s_size),           0)  +
-      fcoalesce(as.numeric(s_mom),            0)  +
-      fcoalesce(as.numeric(s_profitability),  0)  -
-      fcoalesce(as.numeric(s_investment),     0)
-  ))]
   
-  # Step 3: select the top‑decile stocks (s == 10) and assign them an indicator weight = 1
-  this_w <- this_w[s > 0, .(
+  # BUILD COMPOSITE SCORE
+  # Weighted sum of factor ranks; we:
+  # • maximize: Value, Momentum, Profitability, Size, Investment, Market Beta
+  # Wrap missing ranks to zero via fcoalesce(), then re-rank the composite into deciles.
+  this_w <- this_w[, s := 
+                     1 * fcoalesce(as.numeric(s_value), 0) 
+                     + 1 * fcoalesce(as.numeric(s_size), 0)     
+                     + 1 * fcoalesce(as.numeric(s_mom), 0)
+                     + 1 * fcoalesce(as.numeric(s_profitability), 0)  
+                     + 1 * fcoalesce(as.numeric(s_investment), 0)
+  ]
+  
+  # Select the top‑decile stocks (s == 10), assign equal proportional weights
+  this_w <- this_w[get_rank(s) == 10, .(
     permno,
-    w = as.numeric(s == 10)   # 1 for top‑decile, 0 otherwise
+    w = 1/sum(!is.na(s), na.rm = TRUE)   
   )]
   
-  # Step 4: normalize to equal weights across the survivors
-  #   E.g. if 50 stocks in top decile, each gets w = 1/50
-  this_w[, w := w / sum(w, na.rm = TRUE)]
-  
-    
-    
   
   if (sum(!is.na(this_w$w)) == 0) {
     this_ret <- NaN
@@ -91,6 +85,8 @@ trader_all_factors_equal_weight <- function(this_date, data = stock, last_trade 
       }
     }
   }
+
+  # cat("on", as.character(as.IDate(this_date)), "Return:", this_ret, "Turnover:", this_turnover, "\n")
   
   return(list(
     ret = this_ret,
@@ -98,3 +94,7 @@ trader_all_factors_equal_weight <- function(this_date, data = stock, last_trade 
     w = list(this_w)
   ))
 }
+# p = get_portfolio(trader_name = "all_factors_equal_weight")
+# p
+# get_performance(trader_name = "all_factors_equal_weight", data = p)
+# plot_portfolio(p)
