@@ -49,6 +49,11 @@ trader_main <- function(this_date, data = stock, last_trade = NULL) {
     last_w <- last_trade$w[[1]]
     setkey(last_w, permno)
     setkey(this_w, permno)
+    
+  # Handle missing weights with 0
+    merged_weights <- merge(this_w, last_w, by ="permno",all= TRUE)
+    merged_weights[is.na(weight.x), weight.x := 0]
+    merged_weights[is.na(weight.y), weight.y := 0]
 
   # Return a list containing:
   # - ret: portfolio return for this period 
