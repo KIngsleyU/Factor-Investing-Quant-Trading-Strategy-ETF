@@ -15,7 +15,15 @@ required_packages <- c(
   "ggplot2",     # for plotting
   "parallel",    # for parallel processing
   "httr",        # for data verify
-  "digest"       # for data download
+  "digest" ,    # for data download
+  "cvCovEst",    # for Ledoit-Wolf nonLinear Shrinkage Estimator to make covar invertible
+  "norm",
+  "nlshrink",    # for Ledoit-Wolf Linear Shrinkage Estimator to make covar invertible
+  "PerformanceAnalytics",  # to get factor beta
+  "dotenv",        
+  "RPostgres",   # for crsp stock data
+  "DBI",
+  "RPostgres"
 )
 
 # Install required packages, only need to run once
@@ -68,10 +76,34 @@ stock[, cumulative_log_ret := cumsum(log(1 + ifelse(is.na(ret), 0, ret))), by = 
 stock[, momentum := shift(cumulative_log_ret, momentum_start) - 
              shift(cumulative_log_ret, momentum_end)]
 
-# 3- Sample Strategies ------------------------------------------------------
-# Uncomment and run the sample strategies if needed
- 
-# # Load sample strategies
+# merge stock with ff_factors to calculate excess market returns then calculate 3months rolling market beta
+stock <- merge(stock, ff_factors[, .(date, rf, mrp)], by = c("date"), all.x = TRUE)
+stock[, exret := ret - rf]
+stock[, beta_mkt := 
+        rollapplyr(
+          data = cbind(exret, mrp),
+          width = 63,
+          FUN = function(X) {
+            # X is a 252×2 matrix: col1=ret_ex, col2=mrp
+            cov(X[,1], X[,2], use = "pairwise.complete.obs") /
+              var(X[,2],      na.rm = TRUE)
+          },
+          by.column = FALSE,
+          fill = NA
+        ),
+      by = permno
+]
+stock[, beta_mkt:=shift(beta_mkt, 2)]
+
+# load stock_hist, which is a merge of stock from year 2005 - 2009 with current stock data
+# for tangency weights
+source("src/load_more_data.R")
+stock_hist
+
+# # 3- Sample Strategies ------------------------------------------------------
+# # Uncomment and run the sample strategies if needed
+# 
+# # # Load sample strategies
 # for (sample_strategy in list.files(
 #   path = "src/traders/sample",
 #   pattern = "\\.R$",
@@ -83,12 +115,19 @@ stock[, momentum := shift(cumulative_log_ret, momentum_start) -
 # sample_portfolio <- rbindlist(
 #  lapply(
 #     c('market', 'value', 'size', 'momentum', 'value_momentum'),
-#     get_portfolio
+#    get_portfolio
 #   )
 # )
+
 # Calculate performance metrics for each strategy
 # sample_performance <- rbindlist(
 #   lapply(
+
+# 
+# # Calculate performance metrics for each strategy
+#  sample_performance <- rbindlist(
+#   lapply_par_default(
+#     main
 #     c('market', 'value', 'size', 'momentum', 'value_momentum'),
 #     function(strategy) get_performance(strategy, trading_cost = 0, data = sample_portfolio)
 #   )
@@ -127,10 +166,18 @@ portfolio <- rbindlist(
   lapply( 
     c(
       'market'     # Benchmark strategy
-      , 'main'     # Your main strategy 
-      , 'quality_momentum'  # Additional strategy (replace with actual name)
+#       , 'quality_momentum'  # Additional strategy (replace with actual name)
       , 'value_momentum'  # Additional strategy (replace with actual name)
-      , 'low_investment'  # Additional strategy (replace with actual name)
+#       , 'low_investment'  # Additional strategy (replace with actual name)
+      'all_factors_equal_weight', # Additional strategy 
+#       "all_factors_weighted", # Additional strategy 
+      "factor_market_beta"
+      # "tangency_portfolio"
+#      , 'main'     # Your main strategy 
+#      , 'custom_1'  # Additional strategy (replace with actual name)
+#      , 'custom_2'  # Additional strategy (replace with actual name)
+#      , 'custom_3'  # Additional strategy (replace with actual name)
+
     ),
     get_portfolio
   )
@@ -144,10 +191,18 @@ performance <- rbindlist(
   lapply(
     c(
       'market'     # Benchmark strategy
-      , 'main'     # Your main strategy
-      , 'quality_momentum'  # Additional strategy (replace with actual name)
+#       , 'quality_momentum'  # Additional strategy (replace with actual name)
       , 'value_momentum'  # Additional strategy (replace with actual name)
-      , 'low_investment'  # Additional strategy (replace with actual name)
+#       , 'low_investment'  # Additional strategy (replace with actual name)
+      'all_factors_equal_weight', # Additional strategy 
+#       "all_factors_weighted", # Additional strategy 
+      "factor_market_beta"
+      # "tangency_portfolio"
+#      , 'main'     # Your main strategy 
+#      , 'custom_1'  # Additional strategy (replace with actual name)
+#      , 'custom_2'  # Additional strategy (replace with actual name)
+#      , 'custom_3'  # Additional strategy (replace with actual name)
+
     ),
     function(strategy) get_performance(strategy, trading_cost = 0, data = portfolio)
   )
