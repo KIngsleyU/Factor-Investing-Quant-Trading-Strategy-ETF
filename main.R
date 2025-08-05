@@ -180,3 +180,6 @@ plot_portfolio(portfolio[strategy == "main"])
 ggsave("main_portfolio.png", plot = last_plot(), path = output_dir, width = 10, height = 6)
 
 plot_portfolio(portfolio)
+ggsave("all_strategies.png", plot = last_plot(), path = output_dir, width = 10, height = 6)
+
+
