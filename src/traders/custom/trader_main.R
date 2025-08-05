@@ -19,7 +19,10 @@ trader_main <- function(this_date, data = stock, last_trade = NULL) {
   today_data <- data[date== this_date]
 
   #remove NA 
-  today_data <- today_data[!is.na(momentum) & !is.na(lag_be) & !is.na(lag_me)]  
+  today_data <- today_data[!is.na(momentum) & !is.na(lag_be) & !is.na(lag_me)]
+  
+  # Calculate the value score by
+  today_data[, value_score := log(lag_be / lag_me)]
 
   # Return a list containing:
   # - ret: portfolio return for this period 
