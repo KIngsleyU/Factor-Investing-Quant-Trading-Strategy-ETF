@@ -30,6 +30,10 @@ trader_main <- function(this_date, data = stock, last_trade = NULL) {
   
   #Combine zscores to form composite score
   today_data[, combo_score := z_momentum + z_value]
+  
+  # Select top 100 stocks by combo_score
+  top_n <- 100
+  today_data <- today_data[order(-combo_score)][1:min(.N, top_n)]
 
   # Return a list containing:
   # - ret: portfolio return for this period 
