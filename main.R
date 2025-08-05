@@ -104,6 +104,8 @@ if (exists("sample_performance") && !is.null(sample_performance)) {
 }
 # Plot portfolio cumulative returns
 plot_portfolio(sample_portfolio)
+ggsave("sample_portfolio.png", plot = last_plot(), path = output_dir, width = 10, height = 6)
+
 
 # 4- Construct your own strategy --------------------------------------------
 
