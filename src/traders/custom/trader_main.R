@@ -27,6 +27,9 @@ trader_main <- function(this_date, data = stock, last_trade = NULL) {
   # lets try z-scores for momentum / value
   today_data[, z_momentum := scale(momentum)]
   today_data[, z_value := scale(value_score)]
+  
+  #Combine zscores to form composite score
+  today_data[, combo_score := z_momentum + z_value]
 
   # Return a list containing:
   # - ret: portfolio return for this period 
