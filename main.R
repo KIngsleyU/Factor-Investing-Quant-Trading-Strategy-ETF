@@ -1,6 +1,6 @@
 # File: main.R
-# Author: [Ankish Shenoy]
-# Date: [July 30th, 2025]
+# Author: Ankish Shenoy
+# Date: July 30th, 2025
 #
 # Description: Main execution script for portfolio construction and backtesting
 #
@@ -72,29 +72,38 @@ stock[, momentum := shift(cumulative_log_ret, momentum_start) -
 # Uncomment and run the sample strategies if needed
  
 # # Load sample strategies
-# for (sample_strategy in list.files(
-#   path = "src/traders/sample",
-#   pattern = "\\.R$",
-#   full.names = TRUE
-# )) {
-#   source(sample_strategy)
-# }
-# # Run Sample Strategies
-# sample_portfolio <- rbindlist(
-#   lapply_par_default(
-#     c('market', 'value', 'size', 'momentum', 'value_momentum'),
-#     get_portfolio
-#   )
-# )
-# # Calculate performance metrics for each strategy
-# sample_performance <- rbindlist(
-#   lapply_par_default(
-#     c('market', 'value', 'size', 'momentum', 'value_momentum'),
-#     function(strategy) get_performance(strategy, trading_cost = 0, data = sample_portfolio)
-#   )
-# )
-# # Plot portfolio cumulative returns
-# plot_portfolio(sample_portfolio)
+for (sample_strategy in list.files(
+  path = "src/traders/sample",
+  pattern = "\\.R$",
+  full.names = TRUE
+)) {
+  source(sample_strategy)
+}
+# Run Sample Strategies
+sample_portfolio <- rbindlist(
+  lapply_par_default(
+    c('market', 'value', 'size', 'momentum', 'value_momentum'),
+    get_portfolio
+  )
+)
+# Calculate performance metrics for each strategy
+sample_performance <- rbindlist(
+  lapply_par_default(
+    c('market', 'value', 'size', 'momentum', 'value_momentum'),
+    function(strategy) get_performance(strategy, trading_cost = 0, data = sample_portfolio)
+  )
+)
+
+# Save performance results
+if (!dir.exists(output_dir)) {
+  dir.create(output_dir, recursive = TRUE)
+}
+
+if (exists("sample_performance") && !is.null(sample_performance)) {
+  fwrite(sample_performance, file.path(output_dir, "sample_performance.csv"))
+}
+# Plot portfolio cumulative returns
+plot_portfolio(sample_portfolio)
 
 # 4- Construct your own strategy --------------------------------------------
 
