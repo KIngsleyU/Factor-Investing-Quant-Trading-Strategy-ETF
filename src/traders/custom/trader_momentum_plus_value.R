@@ -2,7 +2,7 @@
 # Author: Ankish Shenoy
 # Date: July 30th, 2025
 
-trader_main <- function(this_date, data = stock, last_trade = NULL) {
+trader_momentum_plus_value <- function(this_date, data = stock, last_trade = NULL) {
   # Function: trader_main()
   # Purpose: [Describe your strategy here]
   # Input:
