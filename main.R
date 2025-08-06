@@ -1,6 +1,5 @@
 # File: main.R
-# Author: [Brandy Bao]
-# Date: [Aug 2, 2025]
+
 #
 # Description: Main execution script for portfolio construction and backtesting
 #
@@ -76,6 +75,7 @@ stock[, cumulative_log_ret := cumsum(log(1 + ifelse(is.na(ret), 0, ret))), by = 
 stock[, momentum := shift(cumulative_log_ret, momentum_start) - 
              shift(cumulative_log_ret, momentum_end)]
 
+<<<<<<< HEAD
 # merge stock with ff_factors to calculate excess market returns then calculate 3months rolling market beta
 stock <- merge(stock, ff_factors[, .(date, rf, mrp)], by = c("date"), all.x = TRUE)
 stock[, exret := ret - rf]
@@ -135,6 +135,7 @@ stock_hist
 # # Plot portfolio cumulative returns
 # plot_portfolio(sample_portfolio)
 
+
 # 4- Construct your own strategy --------------------------------------------
 
 # Team Strategy Development:
@@ -166,18 +167,19 @@ portfolio <- rbindlist(
   lapply( 
     c(
       'market'     # Benchmark strategy
-#       , 'quality_momentum'  # Additional strategy (replace with actual name)
-      , 'value_momentum'  # Additional strategy (replace with actual name)
-#       , 'low_investment'  # Additional strategy (replace with actual name)
+      #       , 'quality_momentum'  # Additional strategy (replace with actual name)
+      , 'value_momentum',  # Additional strategy (replace with actual name)
+      #       , 'low_investment'  # Additional strategy (replace with actual name)
       'all_factors_equal_weight', # Additional strategy 
-#       "all_factors_weighted", # Additional strategy 
+      #       "all_factors_weighted", # Additional strategy 
       "factor_market_beta"
       # "tangency_portfolio"
-#      , 'main'     # Your main strategy 
-#      , 'custom_1'  # Additional strategy (replace with actual name)
-#      , 'custom_2'  # Additional strategy (replace with actual name)
-#      , 'custom_3'  # Additional strategy (replace with actual name)
-
+      #      , 'main'     # Your main strategy 
+      , 'momentum_plus_value'     # Your momentum_plus_value strategy
+      #      , 'custom_1'  # Additional strategy (replace with actual name)
+      #      , 'custom_2'  # Additional strategy (replace with actual name)
+      #      , 'custom_3'  # Additional strategy (replace with actual name)
+      
     ),
     get_portfolio
   )
@@ -192,13 +194,14 @@ performance <- rbindlist(
     c(
       'market'     # Benchmark strategy
 #       , 'quality_momentum'  # Additional strategy (replace with actual name)
-      , 'value_momentum'  # Additional strategy (replace with actual name)
+      , 'value_momentum',  # Additional strategy (replace with actual name)
 #       , 'low_investment'  # Additional strategy (replace with actual name)
       'all_factors_equal_weight', # Additional strategy 
 #       "all_factors_weighted", # Additional strategy 
       "factor_market_beta"
       # "tangency_portfolio"
 #      , 'main'     # Your main strategy 
+      , 'momentum_plus_value'     # Your momentum_plus_value strategy
 #      , 'custom_1'  # Additional strategy (replace with actual name)
 #      , 'custom_2'  # Additional strategy (replace with actual name)
 #      , 'custom_3'  # Additional strategy (replace with actual name)
@@ -220,5 +223,10 @@ if (!is.null(performance)) {
 # Plot portfolio cumulative returns
 # To plot a single strategy, use the following code
 # plot_portfolio(portfolio[strategy == "main"])
+plot_portfolio(portfolio[strategy == "main"])
+ggsave("main_portfolio.png", plot = last_plot(), path = output_dir, width = 10, height = 6)
 
 plot_portfolio(portfolio)
+ggsave("all_strategies.png", plot = last_plot(), path = output_dir, width = 10, height = 6)
+
+
