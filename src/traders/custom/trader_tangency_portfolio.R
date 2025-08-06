@@ -156,7 +156,7 @@ trader_tangency_portfolio <- function(this_date,
     }
   }
   
-  cat("on", as.character(as.IDate(this_date)), "Return:", this_ret, "Turnover:", this_turnover, "\n")
+  # cat("on", as.character(as.IDate(this_date)), "Return:", this_ret, "Turnover:", this_turnover, "\n")
   
   return(list(
     ret = this_ret,
