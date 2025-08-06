@@ -174,7 +174,7 @@ portfolio <- rbindlist(
       , "all_factors_weighted"
       # , "tangency_portfolio"
       
-      # Brandy Boa's strategies
+      # Brandy Bao's strategies
       , "value_momentum"
       # , "quality_momentum"
       # , "low_investment"
@@ -203,7 +203,7 @@ performance <- rbindlist(
       , "all_factors_weighted"
       # , "tangency_portfolio"
       
-      # Brandy Boa's strategies
+      # Brandy Bao's strategies
       , "value_momentum"
       # , "quality_momentum"
       # , "low_investment"
