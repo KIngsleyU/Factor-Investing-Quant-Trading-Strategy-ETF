@@ -138,7 +138,7 @@ portfolio <- rbindlist(
   lapply_par_default( 
     c(
       'market'     # Benchmark strategy
-      , 'main'     # Your main strategy 
+      , 'momentum_plus_value'     # Your momentum_plus_value strategy 
 #      , 'custom_1'  # Additional strategy (replace with actual name)
 #      , 'custom_2'  # Additional strategy (replace with actual name)
 #      , 'custom_3'  # Additional strategy (replace with actual name)
@@ -155,7 +155,7 @@ performance <- rbindlist(
   lapply_par_default(
     c(
       'market'     # Benchmark strategy
-      , 'main'     # Your main strategy
+      , 'momentum_plus_value'     # Your momentum_plus_value strategy
 #      , 'custom_1'  # Additional strategy (replace with actual name)
 #      , 'custom_2'  # Additional strategy (replace with actual name)
 #      , 'custom_3'  # Additional strategy (replace with actual name)
