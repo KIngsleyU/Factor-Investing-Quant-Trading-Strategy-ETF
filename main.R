@@ -75,7 +75,7 @@ stock[, cumulative_log_ret := cumsum(log(1 + ifelse(is.na(ret), 0, ret))), by = 
 stock[, momentum := shift(cumulative_log_ret, momentum_start) - 
              shift(cumulative_log_ret, momentum_end)]
 
-<<<<<<< HEAD
+
 # merge stock with ff_factors to calculate excess market returns then calculate 3months rolling market beta
 stock <- merge(stock, ff_factors[, .(date, rf, mrp)], by = c("date"), all.x = TRUE)
 stock[, exret := ret - rf]
@@ -161,24 +161,26 @@ for (custom_strategy in list.files(
 # Run your own strategies
 # Note: 'main' should be your team's best performing strategy that you want to pitch
 # 'custom_1', 'custom_2', 'custom_3' are strategies that your team members have developed 
-
 portfolio <- rbindlist(
   # replace with lapply if parallel session fails
   lapply( 
     c(
-      'market'     # Benchmark strategy
-      #       , 'quality_momentum'  # Additional strategy (replace with actual name)
-      , 'value_momentum',  # Additional strategy (replace with actual name)
-      #       , 'low_investment'  # Additional strategy (replace with actual name)
-      'all_factors_equal_weight', # Additional strategy 
-      #       "all_factors_weighted", # Additional strategy 
-      "factor_market_beta"
-      # "tangency_portfolio"
-      #      , 'main'     # Your main strategy 
-      , 'momentum_plus_value'     # Your momentum_plus_value strategy
-      #      , 'custom_1'  # Additional strategy (replace with actual name)
-      #      , 'custom_2'  # Additional strategy (replace with actual name)
-      #      , 'custom_3'  # Additional strategy (replace with actual name)
+      "market"     # Benchmark strategy
+      , 'main'     # Your main strategy
+      
+      # Ogechukwu Umeh's strategies
+      # , "factor_market_beta"        # best
+      # , "all_factors_equal_weight"
+      , "all_factors_weighted"
+      # , "tangency_portfolio"
+      
+      # Brandy Boa's strategies
+      , "value_momentum"
+      # , "quality_momentum"
+      # , "low_investment"
+      
+      # Ankish Shenoy's strategies
+      , "momentum_plus_value"
       
     ),
     get_portfolio
@@ -192,19 +194,22 @@ portfolio <- rbindlist(
 performance <- rbindlist(
   lapply(
     c(
-      'market'     # Benchmark strategy
-#       , 'quality_momentum'  # Additional strategy (replace with actual name)
-      , 'value_momentum',  # Additional strategy (replace with actual name)
-#       , 'low_investment'  # Additional strategy (replace with actual name)
-      'all_factors_equal_weight', # Additional strategy 
-#       "all_factors_weighted", # Additional strategy 
-      "factor_market_beta"
-      # "tangency_portfolio"
-#      , 'main'     # Your main strategy 
-      , 'momentum_plus_value'     # Your momentum_plus_value strategy
-#      , 'custom_1'  # Additional strategy (replace with actual name)
-#      , 'custom_2'  # Additional strategy (replace with actual name)
-#      , 'custom_3'  # Additional strategy (replace with actual name)
+      "market"     # Benchmark strategy
+      , 'main'     # Your main strategy
+      
+      # Ogechukwu Umeh's strategies
+      # , "factor_market_beta"        # best
+      # , "all_factors_equal_weight"
+      , "all_factors_weighted"
+      # , "tangency_portfolio"
+      
+      # Brandy Boa's strategies
+      , "value_momentum"
+      # , "quality_momentum"
+      # , "low_investment"
+      
+      # Ankish Shenoy
+      , "momentum_plus_value"
 
     ),
     function(strategy) get_performance(strategy, trading_cost = 0, data = portfolio)
