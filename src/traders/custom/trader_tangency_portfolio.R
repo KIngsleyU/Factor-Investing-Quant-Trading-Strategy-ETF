@@ -164,7 +164,7 @@ trader_tangency_portfolio <- function(this_date,
     w = list(this_w)
   ))
   }
-p = get_portfolio(trader_name = "tangency_portfolio")
-p
-get_performance(trader_name="tangency_portfolio", data = p)
-plot_portfolio(p)
+# p = get_portfolio(trader_name = "tangency_portfolio")
+# p
+# get_performance(trader_name="tangency_portfolio", data = p)
+# plot_portfolio(p)
