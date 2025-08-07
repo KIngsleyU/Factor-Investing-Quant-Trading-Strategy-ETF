@@ -171,7 +171,7 @@ portfolio <- rbindlist(
       # Ogechukwu Umeh's strategies
       # , "factor_market_beta"        # best
       # , "all_factors_equal_weight"
-      , "all_factors_weighted"
+      # , "all_factors_weighted"
       # , "tangency_portfolio"
       
       # Brandy Bao's strategies
@@ -200,7 +200,7 @@ performance <- rbindlist(
       # Ogechukwu Umeh's strategies
       # , "factor_market_beta"        # best
       # , "all_factors_equal_weight"
-      , "all_factors_weighted"
+      # , "all_factors_weighted"
       # , "tangency_portfolio"
       
       # Brandy Bao's strategies
